@@ -85,6 +85,16 @@ Two things a fresh Mac lacks, both handled by `install.sh`:
 Edit files here, commit, push. On every other machine: `git -C ~/dotfiles pull`.
 Run `~/dotfiles/doctor.sh` on any machine that looks off.
 
-## After a Coder workspace restart
+## Coder workspaces
 
-Root-level packages are wiped, `~` survives. Re-run `~/dotfiles/install.sh`, then `gh auth login`.
+A template rebuild wipes the system packages, including zsh, and keeps `~`. The Coder templates ship
+the dotfiles module, which runs `coder dotfiles` on every workspace start: it pulls this repo and runs
+`install.sh`, restoring what the rebuild removed. Turn it on per workspace by setting the `dotfiles_uri` parameter:
+
+```bash
+coder update <workspace> --parameter dotfiles_uri=https://github.com/alvin319/dotfiles
+```
+
+Coder keeps its clone under `~/.config/coderv2/dotfiles`; `install.sh` links `~/dotfiles` to it, so
+`git -C ~/dotfiles pull` still works. Still manual on a new box: `gh auth login`, `claude login`,
+and `~/.gitconfig.local` for the work email.

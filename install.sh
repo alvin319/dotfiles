@@ -3,8 +3,14 @@
 #   git clone https://github.com/alvin319/dotfiles ~/dotfiles && ~/dotfiles/install.sh
 set -euo pipefail
 
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 OS="$(uname -s)"
+
+# On Linux, `coder dotfiles` runs this from its own clone (~/.config/coderv2/dotfiles).
+# Keep ~/dotfiles as the one stable path to the repo so `git -C ~/dotfiles pull` works.
+if [[ $OS == Linux && "$DOTFILES" != "$HOME/dotfiles" && ! -e "$HOME/dotfiles" && ! -L "$HOME/dotfiles" ]]; then
+  ln -s "$DOTFILES" "$HOME/dotfiles"
+fi
 BACKUP="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 NODE_VERSION="v24.20.0"
 export PATH="$HOME/.local/bin:$PATH"   # so `have claude`/`have uv` see native installs
@@ -19,11 +25,13 @@ if [[ $OS == Darwin ]]; then
   brew install zsh-autosuggestions zsh-syntax-highlighting ripgrep fd bat tree tmux gh
   [ -d /Applications/iTerm.app ] || brew install --cask iterm2
 else
-  sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+  # At workspace start the template may still hold the apt lock, so wait for it (up to 5 min).
+  APT="sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300"
+  $APT update -qq
+  $APT install -y -qq \
     zsh zsh-autosuggestions zsh-syntax-highlighting ripgrep fd-find bat tree tmux git curl build-essential
-  have gh || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gh   # skip if provided another way (e.g. nix)
-  have nvidia-smi && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nvtop
+  have gh || $APT install -y -qq gh   # skip if provided another way (e.g. nix)
+  have nvidia-smi && $APT install -y -qq nvtop
   mkdir -p "$HOME/.local/bin"
   ln -sfn /usr/bin/batcat "$HOME/.local/bin/bat"   # Ubuntu renames these
   ln -sfn /usr/bin/fdfind "$HOME/.local/bin/fd"

@@ -2,7 +2,7 @@
 # Post-install sanity checks. Catches the things that silently break a new machine:
 # missing prompt font, iTerm2 profile not applied, plugins not loading, symlinks gone.
 # Exit code: number of FAILs (WARNs don't count).
-DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 OS="$(uname -s)"
 export PATH="$HOME/.local/bin:$HOME/.fzf/bin:/opt/homebrew/bin:$PATH"   # what an interactive shell would have
 fails=0
